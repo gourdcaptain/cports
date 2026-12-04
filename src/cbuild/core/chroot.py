@@ -67,7 +67,7 @@ def _subst_in(pat, rep, src, dest=None):
     if dest:
         outf = open(dest, "w")
     else:
-        fd, nm = mkstemp()
+        _, nm = mkstemp()
         outf = open(nm, "w")
 
     for line in inf:
@@ -324,7 +324,7 @@ def install():
         irun = apki.call(
             "add",
             ["--usermode", "--no-scripts", *_extra_pkgs],
-            template.get_cats(),
+            list(template.get_cats()),
             arch=host_cpu(),
         )
 
@@ -572,9 +572,9 @@ def cleanup_world(bootstrapping, prof=None, perform=True):
             addlist.append(x)
 
     if len(remlist) > 0:
-        log.out("\f[red]  " + " ".join(map(lambda x: f"-{x}", remlist)))
+        log.out("\f[red]  " + " ".join([f"-{x}" for x in remlist]))
     if len(addlist) > 0:
-        log.out("\f[green]  " + " ".join(map(lambda x: f"+{x}", addlist)))
+        log.out("\f[green]  " + " ".join([f"+{x}" for x in addlist]))
 
     with open(paths.bldroot() / "etc/apk/world", "w") as outf:
         for ep in new_wlist:
@@ -584,7 +584,7 @@ def cleanup_world(bootstrapping, prof=None, perform=True):
     f_ret = apki.call(
         "fix",
         [],
-        template.get_cats(),
+        list(template.get_cats()),
         capture_output=True,
         chroot=True,
     )
@@ -687,7 +687,7 @@ def enter(
         env = {}
 
     envs = {
-        "PATH": ":".join(map(lambda v: str(v), defpath)),
+        "PATH": ":".join([str(v) for v in defpath]),
         "SHELL": "/bin/sh",
         "HOME": "/tmp",
         "USER": "root" if fakeroot else "cbuild",
